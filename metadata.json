@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Best Friends Animal Control Mandate Audit",
+  "description": "An interactive policy comparison platform and county-level statistical tracking dashboard for localized spay/neuter and Return-To-Owner (RTO) regulations in California, Oregon, and Washington.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

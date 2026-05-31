@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "ShelterReport": {
+      "title": "ShelterReport",
+      "description": "Monthly intakes, adoptions, RTOs and sterilized numbers at county shelters",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique report ID"
+        },
+        "countyName": {
+          "type": "string",
+          "description": "Name of the county"
+        },
+        "state": {
+          "type": "string",
+          "enum": ["CA", "OR", "WA"],
+          "description": "State abbreviation"
+        },
+        "month": {
+          "type": "string",
+          "description": "Month name or tracking identifier"
+        },
+        "intakes": {
+          "type": "integer",
+          "description": "Intakes count"
+        },
+        "adoptions": {
+          "type": "integer",
+          "description": "Adoptions count"
+        },
+        "returnToOwner": {
+          "type": "integer",
+          "description": "Return to Owner count"
+        },
+        "sterilizedInShelter": {
+          "type": "integer",
+          "description": "Number of animals sterilized in shelter"
+        },
+        "euthanasia": {
+          "type": "integer",
+          "description": "Euthanasia count"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID of user who reported this"
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "Email of user who reported this"
+        }
+      },
+      "required": ["id", "countyName", "state", "month", "intakes", "adoptions", "returnToOwner", "sterilizedInShelter", "euthanasia", "createdAt", "userId"]
+    }
+  },
+  "firestore": {
+    "/shelterReports/{reportId}": {
+      "schema": "ShelterReport",
+      "description": "Collection of submitted shelter statistics reports of various counties"
+    }
+  }
+}

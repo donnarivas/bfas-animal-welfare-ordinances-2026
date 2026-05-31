@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+    
+    // Shelter Reports rules
+    match /shelterReports/{reportId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isEmailVerified() 
+        && isValidId(reportId)
+        && isValidShelterReport(incoming());
+        
+      allow update: if isEmailVerified()
+        && isValidId(reportId)
+        && isValidShelterReport(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (
+          // Value Poisoning / Action Guard:
+          // Action 1: Modify stats (intakes, adoptions, etc.)
+          incoming().diff(existing()).affectedKeys().hasOnly(['intakes', 'adoptions', 'returnToOwner', 'sterilizedInShelter', 'euthanasia'])
+        );
+        
+      allow delete: if isEmailVerified()
+        && existing().userId == request.auth.uid;
+    }
+    
+    // Helper function for ShelterReport validation
+    function isValidShelterReport(data) {
+      return data.keys().hasAll(['id', 'countyName', 'state', 'month', 'intakes', 'adoptions', 'returnToOwner', 'sterilizedInShelter', 'euthanasia', 'createdAt', 'userId'])
+        && data.keys().size() <= 12 // Allow optional 'userEmail'
+        && data.id is string && data.id.size() <= 128
+        && data.countyName is string && data.countyName.size() <= 128
+        && data.state is string && (data.state == 'CA' || data.state == 'OR' || data.state == 'WA')
+        && data.month is string && data.month.size() <= 64
+        && data.intakes is int && data.intakes >= 0
+        && data.adoptions is int && data.adoptions >= 0
+        && data.returnToOwner is int && data.returnToOwner >= 0
+        && data.sterilizedInShelter is int && data.sterilizedInShelter >= 0
+        && data.euthanasia is int && data.euthanasia >= 0
+        && data.createdAt == request.time
+        && data.userId == request.auth.uid;
+    }
+  }
+}
